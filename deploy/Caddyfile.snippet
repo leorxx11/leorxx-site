@@ -1,5 +1,5 @@
 # 追加在服务器 /opt/komari-server/Caddyfile 末尾（caddy 容器里是 /etc/caddy/Caddyfile）
-# 主页和桌面由同一个 darkroom 容器提供，Caddy 只负责 HTTPS、压缩和转发；图片单独走 img.leorxx.com
+# 主页和阁楼由同一个 darkroom 容器提供，Caddy 只负责 HTTPS、压缩和转发；图片单独走 img.leorxx.com
 
 leorxx.com {
 	encode zstd gzip
@@ -14,7 +14,7 @@ www.leorxx.com {
 	redir https://leorxx.com{uri} permanent
 }
 
-# 只负责出图和文件；其他地址都转到 leorxx.com/desk
+# 只负责出图和文件；其他地址都转到 leorxx.com/attic
 # 不是主域名的 /sw.js 由后端返回一个自我注销的脚本，清掉以前装在别的域名上的 Service Worker
 img.leorxx.com {
 	@served path /i/* /sw.js
@@ -22,7 +22,7 @@ img.leorxx.com {
 		reverse_proxy darkroom:3100
 	}
 	handle {
-		redir https://leorxx.com/desk 302
+		redir https://leorxx.com/attic 302
 	}
 }
 
@@ -36,6 +36,6 @@ img.leorxx.xyz {
 		redir https://img.leorxx.com{uri} permanent
 	}
 	handle {
-		redir https://leorxx.com/desk 302
+		redir https://leorxx.com/attic 302
 	}
 }

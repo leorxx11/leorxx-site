@@ -1,7 +1,7 @@
 {
   "name": "Leo's corner",
   "short_name": "Leo's corner",
-  "description": "Leo 的个人站点：桌面画布中转台，以及几个私有服务",
+  "description": "Leo 的个人站点：阁楼画布中转台，以及几个私有服务",
   "lang": "zh-CN",
   "id": "/",
   "start_url": "/",
@@ -15,7 +15,7 @@
     { "src": "/icon-maskable-512.png?v=3", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "画布", "short_name": "画布", "description": "打开桌面画布与投递文件", "url": "/desk#desk" },
-    { "name": "列表", "short_name": "列表", "description": "按月浏览全部文件", "url": "/desk#library" }
+    { "name": "画布", "short_name": "画布", "description": "打开阁楼画布与投递文件", "url": "/attic#canvas" },
+    { "name": "列表", "short_name": "列表", "description": "按月浏览全部文件", "url": "/attic#library" }
   ]
 }

@@ -74,7 +74,7 @@ if (!db.prepare('PRAGMA table_info(api_tokens)').all().some((c) => c.name === 's
   db.exec("ALTER TABLE api_tokens ADD COLUMN scopes TEXT NOT NULL DEFAULT 'upload'");
 }
 
-// 老库补列：桌面画布坐标、宽度、倾角、层级
+// 老库补列：阁楼画布坐标、宽度、倾角、层级
 // （早期版本的 on_desk 列如果还在，已经不再使用：没进回收站的文件都在画布上）
 const imageCols = new Set(db.prepare('PRAGMA table_info(images)').all().map((c) => c.name));
 for (const [col, def] of [

@@ -1,8 +1,8 @@
-// 整站共用的 Service Worker：主页（/）和桌面（/desk）合起来是一个 App
+// 整站共用的 Service Worker：主页（/）和阁楼（/attic）合起来是一个 App
 // 页面和脚本网络优先，断网时用缓存打开；接口（含在线状态）和文件一律直连网络，不缓存
 
-const CACHE = 'leorxx-shell-v6';
-const PAGES = ['/', '/desk'];
+const CACHE = 'leorxx-shell-v7';
+const PAGES = ['/', '/attic'];
 const BYPASS = ['/api/', '/i/'];
 
 self.addEventListener('install', (e) => {

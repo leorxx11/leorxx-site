@@ -11,7 +11,7 @@
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon-180.png?v=3">
 <meta name="robots" content="noindex">
-<title>桌面</title>
+<title>阁楼</title>
 <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/assets/theme.js"></script>
@@ -25,7 +25,7 @@
     <a class="back hud" href="/" style="--i:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.25 12H4.75M9.17 16.42 4.75 12l4.42-4.42"/></svg>home</a>
     <div class="tools hud" style="--i:1">
       <nav class="seg" id="tabs" aria-label="页面">
-        <a href="#desk" data-view="desk">画布</a>
+        <a href="#canvas" data-view="desk">画布</a>
         <a href="#library" data-view="library">列表</a>
         <a href="#settings" data-view="settings">设置</a>
       </nav>
@@ -332,7 +332,7 @@
       <details class="howto">
         <summary>怎么用</summary>
         <pre class="code">curl -H "authorization: Bearer 令牌" -H "x-filename: photo.jpg" --data-binary @photo.jpg <span id="api-origin"></span>/api/v1/upload</pre>
-        <p>请求头带 <code>Authorization: Bearer 令牌</code>。通过接口或 MCP 上传的文件也会自动摆上你的桌面：<br>
+        <p>请求头带 <code>Authorization: Bearer 令牌</code>。通过接口或 MCP 上传的文件也会自动摆上画布：<br>
         「上传」权限对应 <code>POST /api/v1/upload</code>，请求体是文件原始字节；<br>
         「读取」权限对应 <code>GET /api/v1/files?q=关键词&amp;kind=text</code>，列出或搜索文件；<br>
         「MCP」地址填 <code>/api/mcp</code>，读取权限给 <code>list_files</code>、<code>read_file</code>，上传权限给 <code>upload_file</code>。令牌都不能删除文件。</p>

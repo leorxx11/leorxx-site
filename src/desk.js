@@ -1,4 +1,4 @@
-// 桌面画布接口：读取在桌文件与白板元素（便签、分区框、连线、手绘笔迹），批量保存布局
+// 阁楼画布接口：读取在桌文件与白板元素（便签、分区框、连线、手绘笔迹），批量保存布局
 
 import { db, getMeta, setMeta, tx } from './db.js';
 import { HttpError, readBody, send } from './http.js';

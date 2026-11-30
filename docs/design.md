@@ -1,18 +1,18 @@
 # leorxx.com 设计
 
-整站是一个 Node 服务（`src/`），同时提供主页、桌面（Desk）和接口。文件本体存 Cloudflare R2，元信息和画布布局存 SQLite。服务跑在服务器的 docker compose 里，Caddy 只负责 HTTPS、压缩和转发。
+整站是一个 Node 服务（`src/`），同时提供主页、阁楼（Attic）和接口。文件本体存 Cloudflare R2，元信息和画布布局存 SQLite。服务跑在服务器的 docker compose 里，Caddy 只负责 HTTPS、压缩和转发。
 
 ## 地址
 
 | 地址 | 内容 |
 |---|---|
 | `leorxx.com/` | 主页，单个 HTML 文件（`web/home.html`） |
-| `leorxx.com/desk` | 桌面：画布 `#desk`、列表 `#library`、设置 `#settings`，同一个页面（`web/desk.html`）；没登录也能看画布和列表，「设置」标签变成「登录」 |
-| `leorxx.com/darkroom` | 旧地址，302 到 `/desk` |
+| `leorxx.com/attic` | 阁楼：画布 `#canvas`、列表 `#library`、设置 `#settings`，同一个页面（`web/desk.html`）；没登录也能看画布和列表，「设置」标签变成「登录」 |
+| `leorxx.com/desk`、`leorxx.com/darkroom` | 旧地址，302 到 `/attic`（`#desk` 也还认，等同 `#canvas`） |
 | `leorxx.com/api/*` | 接口 |
-| `img.leorxx.com/i/*` | 出文件。上传的内容放在单独的子域名上，和页面不同源；这个域名的其他地址都 302 到 `/desk` |
+| `img.leorxx.com/i/*` | 出文件。上传的内容放在单独的子域名上，和页面不同源；这个域名的其他地址都 302 到 `/attic` |
 
-主页和桌面同源，合起来装成一个 PWA，`manifest.json` 和 `sw.js` 整站共用。不是 `ORIGIN` 的域名来要 `/sw.js`，后端都返回一个自我注销的脚本，清掉以前装在别的域名上的 Service Worker（桌面早期单独跑在图片子域名上，后来又从 `leorxx.xyz` 迁到了 `leorxx.com`）。
+主页和阁楼同源，合起来装成一个 PWA，`manifest.json` 和 `sw.js` 整站共用。不是 `ORIGIN` 的域名来要 `/sw.js`，后端都返回一个自我注销的脚本，清掉以前装在别的域名上的 Service Worker（阁楼早期单独跑在图片子域名上，后来又从 `leorxx.xyz` 迁到了 `leorxx.com`）。
 
 2026-11-30 起主域名从 `leorxx.xyz` 换成 `leorxx.com`，xyz 不再续费，当天就停止了解析。只留 `img.leorxx.xyz/i/*` 301 到 `img.leorxx.com`（见 `deploy/Caddyfile.snippet` 末尾），让贴在别处的旧图片链接在 xyz 到期前还能打开。换域名时作废了切换前的全部登录会话：xyz 过期后如果被别人注册，浏览器里残留的旧 cookie 不会变成 .com 上的有效登录。
 
@@ -32,13 +32,13 @@ src/
   cli.js        运维命令（setup-code、token-*、reindex）
 web/            目录和网址一一对应
   home.html     /
-  desk.html     /desk
-  assets/       /assets/*，桌面的脚本和样式（原生 ES 模块，不需要构建）；layouts.js 是「散落」的几种摆法
-  fonts/        /fonts/*，Inter 拉丁字符子集，主页和桌面共用
+  desk.html     /attic
+  assets/       /assets/*，阁楼的脚本和样式（原生 ES 模块，不需要构建）；layouts.js 是「散落」的几种摆法
+  fonts/        /fonts/*，Inter 拉丁字符子集，主页和阁楼共用
   manifest.json  sw.js  favicon.svg  icon-*.png  avatar.webp
 ```
 
-`web/` 下只有白名单里的扩展名能直接访问（css、js、json、图片、woff2），两个 `.html` 只能从 `/` 和 `/desk` 打开。
+`web/` 下只有白名单里的扩展名能直接访问（css、js、json、图片、woff2），两个 `.html` 只能从 `/` 和 `/attic` 打开。
 
 ## 登录
 
@@ -49,13 +49,13 @@ web/            目录和网址一一对应
 | 浏览器 | 通行密钥登录后拿到的会话 Cookie | 页面上的所有接口 |
 | 脚本 | API 令牌，`Authorization: Bearer` | 按权限：`POST /api/v1/upload`（上传）、`GET /api/v1/files`（读取） |
 | AI | 同一种令牌，或者把令牌放在地址里 `/api/mcp/<令牌>` | MCP，工具按权限给 |
-| 任何人 | 不用 | 主页、`/api/status`、`/api/health`、`/i/*` 文件外链；桌面的画布和列表（只读，见下面的「访客」） |
+| 任何人 | 不用 | 主页、`/api/status`、`/api/health`、`/i/*` 文件外链；阁楼的画布和列表（只读，见下面的「访客」） |
 
 哪些接口要登录、哪些要令牌，在 `server.js` 的路由表里逐条标注；没标注的默认要登录，新加的接口不会忘了保护。
 
 ### 访客
 
-看是公开的，改要登录：把桌面打开给别人看，就是分享。
+看是公开的，改要登录：把阁楼打开给别人看，就是分享。
 
 - 服务端：`GET /api/desk`、`/api/images`、`/api/images/months`、`/api/stats` 在路由表里标成 `VIEW`，有会话就带上，没有也放行；其余接口照旧要登录。回收站是私有的：`/api/trash` 要登录，`/api/stats` 对访客只给 `count` 和 `bytes`。
 - 页面：没登录时 `body` 带 `guest`，带 `edit-only` 的按钮和快捷键说明都藏起来。画布工具只剩选择和抓手，没有撤销重做、上传、散落、删除和配色，不能新建或编辑便签和分区标题，不能缩放卡片；列表没有回收站，也不能移入回收站。
@@ -87,10 +87,10 @@ web/            目录和网址一一对应
 
 ## 页面与缓存
 
-- **CSP**：桌面只允许同源脚本（`script-src 'self'`）；主页的脚本和样式写在页面里，允许内联。两边都禁止被嵌入（`frame-ancestors 'none'`）。
+- **CSP**：阁楼只允许同源脚本（`script-src 'self'`）；主页的脚本和样式写在页面里，允许内联。两边都禁止被嵌入（`frame-ancestors 'none'`）。
 - **缓存**：静态文件都带 ETag，没变就回 304。字体缓存 30 天，图片 1 天，页面、脚本和 PWA 配置每次都先确认一次。
 - **Service Worker**：页面和脚本网络优先，断网时用缓存打开；`/api/` 和 `/i/` 一律直连网络。改了缓存列表要同时改 `sw.js` 里的 `CACHE` 版本号。
-- **页面切换**：画布、列表、设置共用一个顶栏，切换时用 View Transition 淡入淡出，顶栏不动；主页和桌面之间也有跨页面的 View Transition。
+- **页面切换**：画布、列表、设置共用一个顶栏，切换时用 View Transition 淡入淡出，顶栏不动；主页和阁楼之间也有跨页面的 View Transition。
 
 ## 画布快捷键
 
@@ -237,4 +237,4 @@ docker exec darkroom node src/cli.js token-revoke 我的项目
 docker exec darkroom node src/cli.js reindex                           # 从 R2 补全文件索引
 ```
 
-服务器上的容器、目录名（`darkroom`、`/srv/leorxx/img`、`/srv/leorxx/darkroom-data`）沿用早期的名字，改名要同时改 `deploy/` 里的配置和服务器上的 compose。
+服务器上的容器、目录名（`darkroom`、`/srv/leorxx/img`、`/srv/leorxx/darkroom-data`）沿用早期的名字（代码里的 `desk.js`、`/api/desk`、`desk_board` 也是改名前的叫法），改名要同时改 `deploy/` 里的配置和服务器上的 compose。

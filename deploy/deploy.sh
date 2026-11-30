@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 部署整站（主页 + 桌面，同一个容器）：./deploy/deploy.sh
+# 部署整站（主页 + 阁楼，同一个容器）：./deploy/deploy.sh
 # 服务器上 caddy、komari、darkroom 都在 /opt/komari-server 的 docker compose 里
 # 换服务器：SERVER=别的ssh别名 ./deploy/deploy.sh
 set -euo pipefail

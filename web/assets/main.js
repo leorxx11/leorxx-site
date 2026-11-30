@@ -1,5 +1,5 @@
 // 入口：画布 / 列表 / 设置 三个视图切换，登录（通行密钥），深浅色
-// 地址栏：#desk、#desk/<id>、#library、#library/<id>、#settings
+// 地址栏：#canvas、#canvas/<id>、#library、#library/<id>、#settings
 // 没登录也能看画布和列表（访客，body.guest）；「设置」标签变成「登录」，点进去是登录卡片
 
 import { $, $$, api, replay, setUnauthorizedHandler, toast, transition } from './lib.js';
@@ -39,7 +39,8 @@ window.addEventListener('resize', () => syncTabSlider());
 
 function parseHash() {
   const [raw, arg] = location.hash.slice(1).split('/');
-  const name = raw === 'develop' ? 'desk' : raw;
+  // 画布视图内部叫 desk，地址栏用 #canvas；#desk、#develop 是旧地址
+  const name = raw === 'canvas' || raw === 'develop' ? 'desk' : raw;
   return name in views ? { name, arg } : { name: 'desk', arg: undefined };
 }
 

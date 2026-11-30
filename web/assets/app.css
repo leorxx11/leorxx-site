@@ -68,7 +68,7 @@
 }
 
 /* 切换页面、深浅色时的过渡；打开详情时缩略图“长”成大图 */
-/* 和主页同源，两边都开启跨页面过渡，主页 ↔ 桌面之间也是淡入淡出 */
+/* 和主页同源，两边都开启跨页面过渡，主页 ↔ 阁楼之间也是淡入淡出 */
 @view-transition { navigation: auto; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .2s; animation-timing-function: ease; }
 /* 切换页面时顶栏不参与淡入淡出（新状态是实时画面，标签滑块照常滑动），内容先淡出、再轻轻浮现 */

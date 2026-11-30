@@ -1,4 +1,4 @@
-// leorxx.com 整站：主页（/）+ 桌面 Desk（/desk，无限画布与文件中转站）
+// leorxx.com 整站：主页（/）+ 阁楼 Attic（/attic，无限画布与文件中转站）
 // 文件存 Cloudflare R2，元信息与画布布局存 SQLite；Caddy 只负责 HTTPS 和压缩，请求全部转到这里
 
 import http from 'node:http';
@@ -22,7 +22,7 @@ const TYPES = {
 const COMMON_HEADERS = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'same-origin' };
 const csp = (rules) => ({ ...COMMON_HEADERS, 'content-security-policy': rules.join('; ') });
 
-// 桌面：只允许同源脚本
+// 阁楼：只允许同源脚本
 const DESK_PAGE_HEADERS = csp([
   "default-src 'self'",
   `img-src 'self' ${config.imageOrigin} data: blob:`,
@@ -49,8 +49,9 @@ const HOME_PAGE_HEADERS = csp([
   "form-action 'self'",
 ]);
 
-// web/ 里能直接访问的文件：桌面的脚本和样式（assets/）、字体（fonts/）、图标、头像、PWA 配置
-// 两个页面只能从 / 和 /desk 打开，.html 不直接对外
+// web/ 里能直接访问的文件：阁楼的脚本和样式（assets/）、字体（fonts/）、图标、头像、PWA 配置
+// 两个页面只能从 / 和 /attic 打开，.html 不直接对外
+const OLD_PAGES = new Set(['/desk', '/desk/', '/darkroom', '/darkroom/']);
 const WEB_FILE = /^\/((?:assets\/|fonts\/)?[\w-]+(?:\.[\w-]+)*\.(?:css|js|json|png|svg|webp|ico|woff2))$/;
 
 // 字体和图片可以缓存久一点；页面、脚本、PWA 配置每次都先问一下有没有更新（没变就回 304）
@@ -102,8 +103,9 @@ function serveWorker(req, res) {
 // 页面和静态文件；不是这些就返回 false，交给后面的接口路由
 function serveSite(req, res, path) {
   if (path === '/') return serveFile(req, res, WEB_DIR, 'home.html', HOME_PAGE_HEADERS);
-  if (path === '/desk' || path === '/desk/') return serveFile(req, res, WEB_DIR, 'desk.html', DESK_PAGE_HEADERS);
-  if (path === '/darkroom' || path === '/darkroom/') return send(res, 302, '', { location: `${config.origin}/desk` });
+  if (path === '/attic' || path === '/attic/') return serveFile(req, res, WEB_DIR, 'desk.html', DESK_PAGE_HEADERS);
+  // 旧地址：/desk（改名前）和 /darkroom（更早）都跳到 /attic
+  if (OLD_PAGES.has(path)) return send(res, 302, '', { location: `${config.origin}/attic` });
   if (path === '/sw.js') return serveWorker(req, res);
   const m = path.match(WEB_FILE);
   if (m) return serveFile(req, res, WEB_DIR, m[1]);
@@ -220,7 +222,7 @@ http.createServer(async (req, res) => {
     send(res, status, { error: status === 500 ? '服务器出错了' : err.message }, status === 413 ? { connection: 'close' } : {});
   }
 }).listen(config.port, config.host, () => {
-  console.log(`桌面已启动：http://${config.host}:${config.port}  →  R2 桶 ${config.r2.bucket}`);
+  console.log(`阁楼已启动：http://${config.host}:${config.port}  →  R2 桶 ${config.r2.bucket}`);
   auth.announceSetupCodeIfNeeded();
 });
 

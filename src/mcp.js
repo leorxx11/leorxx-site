@@ -1,4 +1,4 @@
-// MCP 服务：让 AI 直接列出、搜索、读取、上传桌面里的文件
+// MCP 服务：让 AI 直接列出、搜索、读取、上传阁楼里的文件
 // Streamable HTTP 传输，无状态：每个 POST 是一条（或一批）JSON-RPC 消息，直接回 JSON，不开 SSE
 // 地址 /api/mcp，令牌放 Authorization: Bearer；不支持自定义请求头的客户端用 /api/mcp/<令牌>
 // 工具按令牌权限给：读取 → list_files、read_file；上传 → upload_file
@@ -17,8 +17,8 @@ const IMAGE_MAX = 5 * 1024 * 1024;   // 再大的图模型也看不清，还容�
 const PDF_MAX = 20 * 1024 * 1024;
 const UPLOAD_MAX = 15 * 1024 * 1024; // base64 之后约 20 MB，在 Caddy 的请求体上限之内
 
-const INSTRUCTIONS = `桌面（Desk）是 Leo 的云端桌面与文件库，存着图片、文档、PDF、音视频等。
-用 list_files 按文件名关键词、类型、月份查找文件；用 read_file 读内容（文本可分段读，图片和 PDF 直接给原文件）；用 upload_file 存文件（上传后会自动出现在桌面上）。
+const INSTRUCTIONS = `阁楼（Attic）是 Leo 的云端画布与文件库，存着图片、文档、PDF、音视频等。
+用 list_files 按文件名关键词、类型、月份查找文件；用 read_file 读内容（文本可分段读，图片和 PDF 直接给原文件）；用 upload_file 存文件（上传后会自动摆上阁楼的画布）。
 每个文件都有一个公开但猜不到的链接（url），可以直接给用户。`;
 
 // ---------- 工具 ----------
@@ -27,7 +27,7 @@ const TOOLS = [
     name: 'list_files',
     scope: 'read',
     title: '列出 / 搜索文件',
-    description: '按时间倒序列出桌面里的文件。query 搜原文件名（空格分开的词都要命中，不搜内容）。返回每个文件的 id、名字、类型、大小、链接；内容用 read_file 读。',
+    description: '按时间倒序列出阁楼里的文件。query 搜原文件名（空格分开的词都要命中，不搜内容）。返回每个文件的 id、名字、类型、大小、链接；内容用 read_file 读。',
     inputSchema: {
       type: 'object',
       properties: {
@@ -64,7 +64,7 @@ const TOOLS = [
     name: 'upload_file',
     scope: 'upload',
     title: '上传文件',
-    description: `把一个文件存进桌面，返回它的链接。文本内容放 text，二进制（图片、PDF 等）放 base64，二选一，上限 ${UPLOAD_MAX / 1024 / 1024} MB。文件类型按 name 的扩展名判断，所以名字要带扩展名。同样的内容传过会直接返回原来的链接。`,
+    description: `把一个文件存进阁楼，返回它的链接。文本内容放 text，二进制（图片、PDF 等）放 base64，二选一，上限 ${UPLOAD_MAX / 1024 / 1024} MB。文件类型按 name 的扩展名判断，所以名字要带扩展名。同样的内容传过会直接返回原来的链接。`,
     inputSchema: {
       type: 'object',
       properties: {
@@ -189,7 +189,7 @@ async function dispatch(msg, scopes) {
       return ok({
         protocolVersion: PROTOCOL_VERSIONS.includes(asked) ? asked : PROTOCOL_VERSIONS[0],
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: 'desk', title: '桌面', version: '1.1.0', websiteUrl: `${config.origin}/desk` },
+        serverInfo: { name: 'attic', title: '阁楼', version: '1.1.0', websiteUrl: `${config.origin}/attic` },
         instructions: INSTRUCTIONS,
       });
     }

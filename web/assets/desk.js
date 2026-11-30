@@ -1,4 +1,4 @@
-// 全屏无限画布视图（#desk）：文件卡片散落与拖拽、便签、分区框、连线、手写批注、小地图、多步撤销与自动同步
+// 全屏无限画布视图（#canvas）：文件卡片散落与拖拽、便签、分区框、连线、手写批注、小地图、多步撤销与自动同步
 // 访客（没登录）只能看：可以平移缩放、选中复制、预览，也能在本地拖动卡片，但什么都不保存
 
 import {
@@ -158,13 +158,13 @@ async function loadDesk() {
   }
 }
 
-// 地址是 #desk/<id>（从列表点「在画布上找到」）：飞过去并选中它
+// 地址是 #canvas/<id>（从列表点「在画布上找到」）：飞过去并选中它
 function handleFocusArg() {
   const id = pendingFocusId;
   pendingFocusId = null;
   if (!id) return;
   // 这个模块里的 history 是撤销栈，地址栏要用 window.history
-  window.history.replaceState(null, '', '#desk');
+  window.history.replaceState(null, '', '#canvas');
   if (files.some((f) => f.id === id)) flyToCard(`f:${id}`);
 }
 
@@ -1105,7 +1105,7 @@ function bindHudEvents() {
       e.preventDefault();
       const c = toWorld(window.innerWidth / 2, window.innerHeight / 2);
       createNoteAt(c.x + (Math.random() - 0.5) * 32, c.y + (Math.random() - 0.5) * 32, text, 'plain');
-      toast('剪贴板文字已贴上桌面', true);
+      toast('剪贴板文字已贴上画布', true);
     }
   });
 

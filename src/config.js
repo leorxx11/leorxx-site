@@ -10,7 +10,7 @@ function required(name) {
   return env[name];
 }
 
-// 页面所在的源（桌面页面在它的 /desk 下），比如 https://leorxx.com；本地调试用 http://localhost:3100
+// 页面所在的源（阁楼页面在它的 /attic 下），比如 https://leorxx.com；本地调试用 http://localhost:3100
 const ORIGIN = required('ORIGIN').replace(/\/$/, '');
 // 文件外链用的源；本地调试时和 ORIGIN 相同
 const IMAGE_ORIGIN = (env.IMAGE_ORIGIN || ORIGIN).replace(/\/$/, '');
@@ -23,7 +23,7 @@ export const config = {
   secureCookie: ORIGIN.startsWith('https://'),
   // 通行密钥绑定的域名，默认是 ORIGIN 的域名；改了以后已经绑定的通行密钥就不能用了
   rpID: env.RP_ID || new URL(ORIGIN).hostname,
-  rpName: env.RP_NAME || '桌面',
+  rpName: env.RP_NAME || '阁楼',
   // 登录有效期；每天第一次访问自动续期，常用的设备基本不用再登录
   sessionDays: Number(env.SESSION_DAYS || 365),
   dbPath: env.DB_PATH || './data/darkroom.db',

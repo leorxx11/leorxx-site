@@ -352,7 +352,7 @@ function renderDetail() {
       className: 'textbtn', href: it.url, target: '_blank', rel: 'noopener',
       textContent: `${it.kind === 'image' ? '看原图' : it.kind === 'other' ? '下载' : '打开'} ↗`,
     });
-    const toDesk = textButton('在画布上找到', () => { location.hash = `desk/${it.id}`; });
+    const toDesk = textButton('在画布上找到', () => { location.hash = `canvas/${it.id}`; });
     const trash = textButton('移入回收站', () => moveToTrash([it.id]), true);
     trash.classList.add('edit-only');
     acts.append(copyButton(() => code.textContent, { className: 'btn primary' }), open, toDesk, grow(), trash);
