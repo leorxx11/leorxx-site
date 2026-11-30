@@ -1,6 +1,6 @@
 # Leo's corner
 
-[leorxx.xyz](https://leorxx.xyz) 的源码：一个简洁的单栏个人小站，加上一个结合了无限白板画布与文件库的「桌面（Desk）」。两者由同一个 Node 服务提供，在同一个域名下，可以合起来装成一个 PWA。
+[leorxx.com](https://leorxx.com) 的源码：一个简洁的单栏个人小站，加上一个结合了无限白板画布与文件库的「桌面（Desk）」。两者由同一个 Node 服务提供，在同一个域名下，可以合起来装成一个 PWA。
 
 - **主页**：一屏几段介绍文字，子站以小胶囊的形式嵌在句子里，图标上的小圆点显示在线状态；页脚是一个会自己写出来的签名。
 - **桌面（`/desk`）**：白板画布与文件中转台，谁都能看，用通行密钥登录后才能改；文件存在 Cloudflare R2（旧路径 `/darkroom` 自动 302 跳转兼容）。
@@ -53,12 +53,12 @@ Dockerfile  package.json
 线上的请求是这样走的：
 
 ```
-leorxx.xyz            ─── 全部请求                → darkroom 容器
+leorxx.com            ─── 全部请求                → darkroom 容器
                             /                       主页
                             /desk  /assets/*        桌面页面（旧路径 /darkroom 302 到 /desk）
                             /api/*                  接口，包括主页用的在线检测 /api/status
                             /fonts/*  /sw.js  …     字体、图标、PWA 文件
-img.leorxx.xyz        ─── /i/*                    → darkroom 容器 → R2
+img.leorxx.com        ─── /i/*                    → darkroom 容器 → R2
 ```
 
 Caddy 只负责 HTTPS、压缩和转发。Caddy、darkroom 跑在同一个 docker compose 里，darkroom 不映射端口，只有 Caddy 能访问。
@@ -80,8 +80,8 @@ Caddy 只负责 HTTPS、压缩和转发。Caddy、darkroom 跑在同一个 docke
 
 | 变量 | 说明 |
 |---|---|
-| `ORIGIN` | 页面所在的源，桌面页面在它的 `/desk` 下，如 `https://leorxx.xyz` |
-| `IMAGE_ORIGIN` | 图片链接用的源，如 `https://img.leorxx.xyz`；不填则与 `ORIGIN` 相同 |
+| `ORIGIN` | 页面所在的源，桌面页面在它的 `/desk` 下，如 `https://leorxx.com` |
+| `IMAGE_ORIGIN` | 图片链接用的源，如 `https://img.leorxx.com`；不填则与 `ORIGIN` 相同 |
 | `RP_ID` | 通行密钥绑定的域名，默认取 `ORIGIN` 的域名；改了以后已经绑定的通行密钥就不能用了 |
 | `SESSION_DAYS` | 登录有效期（天），默认 365，每天第一次访问自动续期 |
 | `R2_ACCOUNT_ID` / `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` / `R2_BUCKET` | R2 连接信息 |

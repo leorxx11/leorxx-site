@@ -10,7 +10,7 @@ function required(name) {
   return env[name];
 }
 
-// 页面所在的源（桌面页面在它的 /desk 下），比如 https://leorxx.xyz；本地调试用 http://localhost:3100
+// 页面所在的源（桌面页面在它的 /desk 下），比如 https://leorxx.com；本地调试用 http://localhost:3100
 const ORIGIN = required('ORIGIN').replace(/\/$/, '');
 // 文件外链用的源；本地调试时和 ORIGIN 相同
 const IMAGE_ORIGIN = (env.IMAGE_ORIGIN || ORIGIN).replace(/\/$/, '');
