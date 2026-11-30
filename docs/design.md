@@ -1,4 +1,4 @@
-# leorxx.xyz 设计
+# leorxx.com 设计
 
 整站是一个 Node 服务（`src/`），同时提供主页、桌面（Desk）和接口。文件本体存 Cloudflare R2，元信息和画布布局存 SQLite。服务跑在服务器的 docker compose 里，Caddy 只负责 HTTPS、压缩和转发。
 
@@ -6,13 +6,15 @@
 
 | 地址 | 内容 |
 |---|---|
-| `leorxx.xyz/` | 主页，单个 HTML 文件（`web/home.html`） |
-| `leorxx.xyz/desk` | 桌面：画布 `#desk`、列表 `#library`、设置 `#settings`，同一个页面（`web/desk.html`）；没登录也能看画布和列表，「设置」标签变成「登录」 |
-| `leorxx.xyz/darkroom` | 旧地址，302 到 `/desk` |
-| `leorxx.xyz/api/*` | 接口 |
-| `img.leorxx.xyz/i/*` | 出文件。上传的内容放在单独的子域名上，和页面不同源；这个域名的其他地址都 302 到 `/desk` |
+| `leorxx.com/` | 主页，单个 HTML 文件（`web/home.html`） |
+| `leorxx.com/desk` | 桌面：画布 `#desk`、列表 `#library`、设置 `#settings`，同一个页面（`web/desk.html`）；没登录也能看画布和列表，「设置」标签变成「登录」 |
+| `leorxx.com/darkroom` | 旧地址，302 到 `/desk` |
+| `leorxx.com/api/*` | 接口 |
+| `img.leorxx.com/i/*` | 出文件。上传的内容放在单独的子域名上，和页面不同源；这个域名的其他地址都 302 到 `/desk` |
 
-主页和桌面同源，合起来装成一个 PWA，`manifest.json` 和 `sw.js` 整站共用。桌面以前单独跑在 `img.leorxx.xyz`，那边的 `/sw.js` 现在返回一个自我注销的脚本，清掉旧的 Service Worker。
+主页和桌面同源，合起来装成一个 PWA，`manifest.json` 和 `sw.js` 整站共用。不是 `ORIGIN` 的域名来要 `/sw.js`，后端都返回一个自我注销的脚本，清掉以前装在别的域名上的 Service Worker（桌面早期单独跑在图片子域名上，后来又从 `leorxx.xyz` 迁到了 `leorxx.com`）。
+
+2026-11-30 起主域名从 `leorxx.xyz` 换成 `leorxx.com`，xyz 不再续费，当天就停止了解析。只留 `img.leorxx.xyz/i/*` 301 到 `img.leorxx.com`（见 `deploy/Caddyfile.snippet` 末尾），让贴在别处的旧图片链接在 xyz 到期前还能打开。换域名时作废了切换前的全部登录会话：xyz 过期后如果被别人注册，浏览器里残留的旧 cookie 不会变成 .com 上的有效登录。
 
 ## 目录
 
@@ -64,7 +66,7 @@ web/            目录和网址一一对应
 ### 通行密钥
 
 - 通行密钥是存在设备里的一对密钥，服务器只保存公钥：没有可猜的东西，也不怕钓鱼网站。苹果设备之间经 iCloud 钥匙串自动同步，别人的电脑可以扫码用手机登录。
-- RP ID 默认是 `ORIGIN` 的域名（`leorxx.xyz`），改了以后已经绑定的通行密钥就不能用了。
+- RP ID 默认是 `ORIGIN` 的域名（`leorxx.com`），改了以后已经绑定的通行密钥就不能用了。
 - **首次绑定**：库里一把都没有时，服务启动会生成一次性初始化码（`XXXX-XXXX`，30 分钟有效）打到日志里，网页上输入后创建通行密钥并直接登录。
 - **加设备**：已登录时在「设置」里添加；或者在新设备上用初始化码绑定。
 - **恢复**：设备全丢了，SSH 到服务器执行 `docker exec darkroom node src/cli.js setup-code` 生成新的初始化码。能 SSH 的只有本人，这就是恢复通道。

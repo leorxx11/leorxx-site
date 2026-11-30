@@ -1,7 +1,7 @@
 # 追加在服务器 /opt/komari-server/Caddyfile 末尾（caddy 容器里是 /etc/caddy/Caddyfile）
-# 主页和桌面由同一个 darkroom 容器提供，Caddy 只负责 HTTPS、压缩和转发；图片单独走 img.leorxx.xyz
+# 主页和桌面由同一个 darkroom 容器提供，Caddy 只负责 HTTPS、压缩和转发；图片单独走 img.leorxx.com
 
-leorxx.xyz {
+leorxx.com {
 	encode zstd gzip
 
 	request_body {
@@ -10,18 +10,32 @@ leorxx.xyz {
 	reverse_proxy darkroom:3100
 }
 
-www.leorxx.xyz {
-	redir https://leorxx.xyz{uri} permanent
+www.leorxx.com {
+	redir https://leorxx.com{uri} permanent
 }
 
-# 只负责出图和文件；其他地址都转到 leorxx.xyz/desk
-# /sw.js 由后端返回一个自我注销的脚本，清掉以前单独装在这个域名上的 Service Worker
-img.leorxx.xyz {
+# 只负责出图和文件；其他地址都转到 leorxx.com/desk
+# 不是主域名的 /sw.js 由后端返回一个自我注销的脚本，清掉以前装在别的域名上的 Service Worker
+img.leorxx.com {
 	@served path /i/* /sw.js
 	handle @served {
 		reverse_proxy darkroom:3100
 	}
 	handle {
-		redir https://leorxx.xyz/desk 302
+		redir https://leorxx.com/desk 302
+	}
+}
+
+# ---------- leorxx.xyz：2026-11-30 换成 leorxx.com，其余子域名已停止解析，只留旧图片外链 ----------
+# 贴在别处的 img.leorxx.xyz 图片在 xyz 到期前都还能打开；Cloudflare 里删掉 img 这条记录时，这一段也一起删掉
+img.leorxx.xyz {
+	handle /sw.js {
+		reverse_proxy darkroom:3100
+	}
+	handle /i/* {
+		redir https://img.leorxx.com{uri} permanent
+	}
+	handle {
+		redir https://leorxx.com/desk 302
 	}
 }

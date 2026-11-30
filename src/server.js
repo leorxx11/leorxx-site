@@ -1,4 +1,4 @@
-// leorxx.xyz 整站：主页（/）+ 桌面 Desk（/desk，无限画布与文件中转站）
+// leorxx.com 整站：主页（/）+ 桌面 Desk（/desk，无限画布与文件中转站）
 // 文件存 Cloudflare R2，元信息与画布布局存 SQLite；Caddy 只负责 HTTPS 和压缩，请求全部转到这里
 
 import http from 'node:http';
